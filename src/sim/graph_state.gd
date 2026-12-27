@@ -6,16 +6,20 @@ enum NodeKind {
 	ROUTER,
 	SINK,
 	COOLER,
+	FIREWALL,
+	SANDBOX,
 }
 
 enum EdgeKind {
 	DATA,
 	COOLING,
+	DEFENSE,
 }
 
 enum PacketKind {
 	NORMAL,
 	ANOMALY,
+	CORRUPTED,
 }
 
 enum EventKind {
@@ -28,6 +32,17 @@ enum EventKind {
 	UPGRADE_PURCHASED,
 	NODE_UNLOCKED,
 	SINGULARITY_REACHED,
+	ACT2_UNLOCKED,
+	VIRUS_PURGED,
+	VIRUS_BREACHED,
+	ACT3_UNLOCKED,
+	AGENT_HIJACK_STARTED,
+	AGENT_HIJACK_HIT,
+	AGENT_EVICTED,
+	SWARM_WARNING,
+	SWARM_STARTED,
+	SWARM_SURVIVED,
+	THERMAL_CAPACITOR_FIRED,
 }
 
 
@@ -40,10 +55,11 @@ class GraphNodeData extends RefCounted:
 
 	# Generator state
 	var spawn_rate: float = 1.5
+	var effective_spawn_rate: float = 1.5
 	var spawn_accumulator: float = 0.0
-	var anomaly_chance: float = 0.22
+	var anomaly_chance: float = 0.12
 	var packets_since_anomaly: int = 0
-	var anomaly_pity_limit: int = 5
+	var anomaly_pity_limit: int = 9
 	var next_edge_index: int = 0
 
 	# Router state
@@ -61,6 +77,15 @@ class GraphNodeData extends RefCounted:
 	var cooler_power: float = 16.0
 	var cooler_hover_bonus: float = 22.0
 	var cooler_active_output: float = 0.0
+
+	# Firewall state
+	var firewall_heat_per_block: float = 34.0
+
+	# Act 3 Rogue Agent / Sandbox / Thermal Capacitor state
+	var hijack_hp: int = 0
+	var hijack_max_hp: int = 3
+	var sandbox_heat_per_trap: float = 36.0
+	var capacitor_cooldown: float = 0.0
 
 	# Sink state
 	var packets_received: int = 0
@@ -91,6 +116,8 @@ class PacketData extends RefCounted:
 	var value_multiplier: float = 1.0
 	var speed_multiplier: float = 1.0
 	var hit_radius: float = 28.0
+	var sniff_roll: float = 1.0
+	var sniff_trigger_progress: float = 0.45
 
 
 class SimEvent extends RefCounted:
@@ -113,9 +140,34 @@ var elapsed_time: float = 0.0
 var next_packet_id: int = 1
 var total_packets_delivered: int = 0
 var total_anomalies_clicked: int = 0
+var total_anomalies_spawned: int = 0
+var total_anomalies_magnetized: int = 0
+var total_anomalies_sniffed: int = 0
+var total_viruses_spawned: int = 0
+var total_viruses_purged: int = 0
+var total_viruses_leaked: int = 0
+var total_firewall_blocks: int = 0
 var total_heat_vented: float = 0.0
 var total_upgrades_purchased: int = 0
 var overheat_count: int = 0
+var act2_unlocked: bool = false
+var act2_unlock_time: float = -1.0
+var virus_throttle_timer: float = 0.0
+var act3_unlocked: bool = false
+var act3_unlock_time: float = -1.0
+var overclock_timer: float = 0.0
+var hijack_spawn_timer: float = 8.0
+var swarm_cooldown_timer: float = 18.0
+var swarm_warning_timer: float = 0.0
+var swarm_active_timer: float = 0.0
+var swarm_breached_this_wave: bool = false
+var total_agents_spawned: int = 0
+var total_agents_evicted: int = 0
+var total_agents_trapped: int = 0
+var total_swarms_started: int = 0
+var total_swarms_survived: int = 0
+var total_capacitor_dumps: int = 0
+var total_bounties_earned: float = 0.0
 var is_victory: bool = false
 var victory_time: float = 0.0
 

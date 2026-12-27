@@ -54,6 +54,10 @@ func sync_from_sim(
 		var cryo_pulse: float = 0.85 + 0.15 * sin(elapsed * (6.0 + _activity * 8.0))
 		base_color = Color(0.20, 1.35, 2.0, 0.92) * cryo_pulse
 		base_color.a = 0.95
+	elif _edge_kind == GraphState.EdgeKind.DEFENSE:
+		var def_pulse: float = 0.82 + 0.18 * sin(elapsed * (7.0 + _activity * 10.0))
+		base_color = Color(1.60, 0.68, 0.22, 0.94) * def_pulse
+		base_color.a = 0.96
 	else:
 		var warm_core: Color = Color(1.55, 0.90, 0.20, 0.96)
 		var hot_core: Color = Color(1.85, 0.28, 0.35, 1.0)
@@ -99,8 +103,8 @@ func _draw() -> void:
 		return
 	var forward: Vector2 = dir / length
 	var perp: Vector2 = Vector2(-forward.y, forward.x)
-	var chevron_count: int = 3 if _edge_kind == GraphState.EdgeKind.COOLING else 4
-	var speed: float = (0.48 + _activity * 0.55) if _edge_kind == GraphState.EdgeKind.COOLING else 0.38
+	var chevron_count: int = 3 if (_edge_kind == GraphState.EdgeKind.COOLING or _edge_kind == GraphState.EdgeKind.DEFENSE) else 4
+	var speed: float = (0.48 + _activity * 0.55) if (_edge_kind == GraphState.EdgeKind.COOLING or _edge_kind == GraphState.EdgeKind.DEFENSE) else 0.38
 	for i: int in range(chevron_count):
 		var t: float = fmod(float(i) / float(chevron_count) + _elapsed * speed, 1.0)
 		if t < 0.16 or t > 0.84:

@@ -100,7 +100,7 @@ func show_summary(state: GraphState) -> void:
 	var secs: float = state.victory_time - float(mins * 60)
 	_time_label.text = "Elapsed Time: %02d:%04.1f" % [mins, secs]
 	_packets_label.text = "Packets Delivered: %d" % state.total_packets_delivered
-	_peak_bps_label.text = "Peak Throughput: %.1f B/s" % state.peak_bytes_per_sec
+	_peak_bps_label.text = "Peak Throughput: %s" % _format_bps(state.peak_bytes_per_sec)
 	_anomalies_label.text = "Anomalies Harvested: %d" % state.total_anomalies_clicked
 	_upgrades_label.text = "Upgrades Installed: %d" % state.total_upgrades_purchased
 	_vented_label.text = "Total Heat Vented: %d" % int(round(state.total_heat_vented))
@@ -123,3 +123,15 @@ func _make_label(text: String, font_size: int, color: Color) -> Label:
 	lbl.add_theme_font_size_override("font_size", font_size)
 	lbl.add_theme_color_override("font_color", color)
 	return lbl
+
+
+func _format_bps(value: float) -> String:
+	if value >= 1.0e12:
+		return "%.2f TB/s" % (value / 1.0e12)
+	if value >= 1.0e9:
+		return "%.2f GB/s" % (value / 1.0e9)
+	if value >= 1.0e6:
+		return "%.2f MB/s" % (value / 1.0e6)
+	if value >= 1.0e3:
+		return "%.2f KB/s" % (value / 1.0e3)
+	return "%.1f B/s" % value

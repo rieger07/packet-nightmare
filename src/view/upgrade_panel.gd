@@ -88,12 +88,17 @@ func setup(upgrades: Upgrades) -> void:
 		tab_row.add_child(tab_btn)
 		_tab_buttons.append(tab_btn)
 
-	var cards_box: VBoxContainer = VBoxContainer.new()
-	cards_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	cards_box.add_theme_constant_override("separation", 8)
-	root_box.add_child(cards_box)
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	root_box.add_child(scroll)
 
-	for slot_idx: int in range(4):
+	var cards_box: VBoxContainer = VBoxContainer.new()
+	cards_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cards_box.add_theme_constant_override("separation", 8)
+	scroll.add_child(cards_box)
+
+	for slot_idx: int in range(10):
 		var slot: UpgradeSlot = _create_upgrade_slot(slot_idx)
 		cards_box.add_child(slot.card)
 		_slots.append(slot)
@@ -154,7 +159,18 @@ func sync_from_sim(sim: PacketSim) -> void:
 			slot.level_label.add_theme_color_override("font_color", Color(0.68, 0.56, 0.56, 0.9))
 			slot.card.add_theme_stylebox_override("panel", _card_muted_style)
 			slot.buy_button.disabled = true
-			slot.buy_button.text = "REQ RTR-02" if def.requires_id == "deploy_router_2" else "LOCKED"
+			if def.requires_act3 and not upg.is_act3_unlocked():
+				slot.buy_button.text = "REQ 50 GB/s"
+			elif def.requires_act2 and not upg.is_act2_unlocked():
+				slot.buy_button.text = "REQ 1 GB/s"
+			elif def.requires_id == "deploy_sandbox":
+				slot.buy_button.text = "REQ SANDBOX"
+			elif def.requires_id == "deploy_firewall":
+				slot.buy_button.text = "REQ FIREWALL"
+			elif def.requires_id == "deploy_router_2":
+				slot.buy_button.text = "REQ RTR-02"
+			else:
+				slot.buy_button.text = "LOCKED"
 			slot.buy_button.add_theme_stylebox_override("disabled", _btn_disabled_style)
 			slot.buy_button.add_theme_color_override("font_disabled_color", Color(0.60, 0.64, 0.72, 0.85))
 		else:
@@ -359,7 +375,12 @@ func _make_label(text: String, font_size: int, color: Color) -> Label:
 
 
 func _format_bytes(value: float) -> String:
-	var rounded: int = int(round(value))
-	if rounded >= 10000:
-		return "%.1f KB" % (float(rounded) / 1000.0)
-	return "%d B" % rounded
+	if value >= 1.0e12:
+		return "%.2f TB" % (value / 1.0e12)
+	if value >= 1.0e9:
+		return "%.2f GB" % (value / 1.0e9)
+	if value >= 1.0e6:
+		return "%.2f MB" % (value / 1.0e6)
+	if value >= 1.0e3:
+		return "%.2f KB" % (value / 1.0e3)
+	return "%d B" % int(round(value))
